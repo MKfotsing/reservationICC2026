@@ -2,7 +2,9 @@ package be.iccbxl.pid.reservations_springboot.service;
 
 import java.util.List;
 
+import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import be.iccbxl.pid.reservations_springboot.model.Locality;
 import be.iccbxl.pid.reservations_springboot.repository.LocalityRepository;
@@ -19,8 +21,16 @@ public class LocalityService {
 		return repository.findAll();
 	}
 
+	@Transactional(readOnly = true)
 	public Locality get(long id) {
-		return repository.findById(id).orElse(null);
+		Locality locality = repository.findById(id).orElse(null);
+
+		// open-in-view=false : la liste des lieux doit être chargée ici, avant l'affichage du template
+		if (locality != null) {
+			Hibernate.initialize(locality.getLocations());
+		}
+
+		return locality;
 	}
 
 	public void add(Locality locality) {
