@@ -39,6 +39,9 @@ public class Location {
     @OneToMany(targetEntity = Show.class, mappedBy = "location")
     private List<Show> shows = new ArrayList<>();
 
+    @OneToMany(targetEntity = Representation.class, mappedBy = "location")
+    private List<Representation> representations = new ArrayList<>();
+
     public Location() {}
 
     public Location(String designation, String address, Locality locality, String website, String phone) {
@@ -135,6 +138,30 @@ public class Location {
             this.shows.remove(show);
             if (show.getLocation() == this) {
                 show.setLocation(null);
+            }
+        }
+
+        return this;
+    }
+
+    public List<Representation> getRepresentations() {
+        return representations;
+    }
+
+    public Location addRepresentation(Representation representation) {
+        if (!this.representations.contains(representation)) {
+            this.representations.add(representation);
+            representation.setLocation(this);
+        }
+
+        return this;
+    }
+
+    public Location removeRepresentation(Representation representation) {
+        if (this.representations.contains(representation)) {
+            this.representations.remove(representation);
+            if (representation.getLocation() == this) {
+                representation.setLocation(null);
             }
         }
 
