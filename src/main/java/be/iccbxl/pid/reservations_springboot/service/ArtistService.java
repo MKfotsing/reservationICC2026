@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 //import org.springframework.beans.factory.annotation.Autowired;
+import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,8 +28,16 @@ public class ArtistService {
 		return artists;
 	}
 	
+	@Transactional(readOnly = true)
 	public Artist getArtist(long id) {
-		return artistRepository.findById(id);
+		Artist artist = artistRepository.findById(id);
+
+		// open-in-view=false : la liste des types doit être chargée ici, avant l'affichage du template
+		if (artist != null) {
+			Hibernate.initialize(artist.getTypes());
+		}
+
+		return artist;
 	}
  
 	public void addArtist(Artist artist) {
