@@ -2,7 +2,9 @@ package be.iccbxl.pid.reservations_springboot.service;
 
 import java.util.List;
 
+import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import be.iccbxl.pid.reservations_springboot.model.Location;
 import be.iccbxl.pid.reservations_springboot.model.Show;
@@ -16,12 +18,25 @@ public class ShowService {
 		this.repository = repository;
 	}
 
+	// open-in-view=false : les listes liées doivent être chargées ici, avant l'affichage des templates
+	@Transactional(readOnly = true)
 	public List<Show> getAll() {
-		return repository.findAll();
+		List<Show> shows = repository.findAll();
+
+		shows.forEach(show -> Hibernate.initialize(show.getRepresentations()));
+
+		return shows;
 	}
 
+	@Transactional(readOnly = true)
 	public Show get(long id) {
-		return repository.findById(id).orElse(null);
+		Show show = repository.findById(id).orElse(null);
+
+		if (show != null) {
+			Hibernate.initialize(show.getRepresentations());
+		}
+
+		return show;
 	}
 
 	public void add(Show show) {
