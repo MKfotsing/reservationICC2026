@@ -2,19 +2,25 @@ package be.iccbxl.pid.reservations_springboot.model;
 
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-@Data
+// @Getter/@Setter plutôt que @Data : avec la relation User <-> Role dans les deux sens,
+// les equals/hashCode/toString générés par @Data tourneraient en boucle
+@Getter
+@Setter
 @NoArgsConstructor
 @Entity
 @Table(name="users")
@@ -34,17 +40,36 @@ public class User {
 
     @Column(unique = true, nullable = false)
     private String email;
-    
+
     private String langue;
-    
-    @Enumerated(EnumType.STRING)
-    private UserRole role;
-    
+
     private LocalDateTime created_at = LocalDateTime.now();
+
+    // EAGER : les rôles sont lus à la connexion (Spring Security) et sur le profil
+    @ManyToMany(mappedBy = "users", fetch = FetchType.EAGER)
+    @Setter(lombok.AccessLevel.NONE)
+    private Set<Role> roles = new LinkedHashSet<>();
+
+    public User addRole(Role role) {
+        if (!this.roles.contains(role)) {
+            this.roles.add(role);
+            role.addUser(this);
+        }
+
+        return this;
+    }
+
+    public User removeRole(Role role) {
+        if (this.roles.contains(role)) {
+            this.roles.remove(role);
+            role.getUsers().remove(this);
+        }
+
+        return this;
+    }
 
     @Override
     public String toString() {
-        return login + " (" + firstname + " " + lastname + " - " + role + ")";
+        return login + " (" + firstname + " " + lastname + ")";
     }
 }
-

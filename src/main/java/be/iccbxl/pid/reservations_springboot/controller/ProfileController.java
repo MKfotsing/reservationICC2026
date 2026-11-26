@@ -2,6 +2,7 @@ package be.iccbxl.pid.reservations_springboot.controller;
 
 import be.iccbxl.pid.reservations_springboot.dto.UserProfileDto;
 import be.iccbxl.pid.reservations_springboot.model.Language;
+import be.iccbxl.pid.reservations_springboot.model.Role;
 import be.iccbxl.pid.reservations_springboot.model.User;
 import be.iccbxl.pid.reservations_springboot.repository.UserRepository;
 import be.iccbxl.pid.reservations_springboot.service.UserService;
@@ -10,6 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
 import java.util.Arrays;
+import java.util.stream.Collectors;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -54,7 +56,7 @@ public class ProfileController {
         dto.setEmail(user.getEmail());
         dto.setLangue(user.getLangue());
         dto.setLogin(user.getLogin());
-        dto.setRole(user.getRole().getValue());
+        dto.setRole(user.getRoles().stream().map(Role::getLabel).collect(Collectors.joining(", ")));
         
         //Conversion du code linguistique en nom de la langue
         Language userLanguage = Arrays.stream(Language.values())

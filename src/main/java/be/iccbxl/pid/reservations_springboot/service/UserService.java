@@ -6,11 +6,13 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import be.iccbxl.pid.reservations_springboot.dto.UserProfileDto;
 import be.iccbxl.pid.reservations_springboot.dto.UserRegistrationDto;
+import be.iccbxl.pid.reservations_springboot.model.Role;
 import be.iccbxl.pid.reservations_springboot.model.User;
-import be.iccbxl.pid.reservations_springboot.model.UserRole;
+import be.iccbxl.pid.reservations_springboot.repository.RoleRepository;
 import be.iccbxl.pid.reservations_springboot.repository.UserRepository;
 
 
@@ -21,6 +23,9 @@ public class UserService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private RoleRepository roleRepository;
     
     public List<User> getAllUsers() {
         List<User> users = new ArrayList<>();
@@ -42,6 +47,7 @@ public class UserService {
         return !userRepository.existsByLogin(login) && !userRepository.existsByEmail(email);
     }
 
+    @Transactional
     public void registerFromDto(UserRegistrationDto dto) {
         User user = new User();
         user.setFirstname(dto.getFirstname());
@@ -50,8 +56,10 @@ public class UserService {
         user.setEmail(dto.getEmail());
         user.setLangue(dto.getLangue());
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
-        user.setRole(UserRole.MEMBER);
         userRepository.save(user);
+
+        // Tout nouvel inscrit reçoit le rôle "member" (table user_role)
+        roleRepository.findByRole("member").addUser(user);
     }
  
     public void updateUser(long id, User user) {
@@ -76,12 +84,26 @@ public class UserService {
     }
 
  
+    @Transactional
     public void deleteUser(long id) {
-        userRepository.deleteById(id);
+        delete(userRepository.findById(id));
     }
 
+    @Transactional
     public void deleteByLogin(String login) {
-        User user = userRepository.findByLogin(login);
+        delete(userRepository.findByLogin(login));
+    }
+
+    // Retirer d'abord ses rôles (user_role, clé étrangère ON DELETE RESTRICT), puis supprimer l'utilisateur
+    private void delete(User user) {
+        if (user == null) {
+            return;
+        }
+
+        for (Role role : new ArrayList<>(user.getRoles())) {
+            role.removeUser(user);
+        }
+
         userRepository.delete(user);
     }
 

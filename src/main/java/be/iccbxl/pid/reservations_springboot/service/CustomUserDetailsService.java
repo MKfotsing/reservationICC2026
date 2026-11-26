@@ -2,6 +2,7 @@ package be.iccbxl.pid.reservations_springboot.service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -10,6 +11,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import be.iccbxl.pid.reservations_springboot.model.Role;
 import be.iccbxl.pid.reservations_springboot.model.User;
 import be.iccbxl.pid.reservations_springboot.repository.UserRepository;
 
@@ -30,14 +32,18 @@ public class CustomUserDetailsService implements UserDetailsService {
         }
         
         return new org.springframework.security.core.userdetails.User(
-        		username, 
-        		user.getPassword(), 
-        		getGrantedAuthorities(user.getRole().toString()));
+        		username,
+        		user.getPassword(),
+        		getGrantedAuthorities(user.getRoles()));
     }
-	
-    private List<GrantedAuthority> getGrantedAuthorities(String role) {
+
+    // Un rôle "admin" de la table roles devient l'autorité ROLE_ADMIN (utilisée par hasRole('ADMIN'))
+    private List<GrantedAuthority> getGrantedAuthorities(Set<Role> roles) {
         List<GrantedAuthority> authorities = new ArrayList<GrantedAuthority>();
-        authorities.add(new SimpleGrantedAuthority("ROLE_" + role));
+
+        for (Role role : roles) {
+            authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getRole().toUpperCase()));
+        }
 
         return authorities;
     }
