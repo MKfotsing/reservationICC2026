@@ -39,6 +39,10 @@ public class UserService {
         return userRepository.findById(id);
     }
 
+    public void addUser(User user) {
+        userRepository.save(user);
+    }
+
     public User findByEmail(String email) {
         return userRepository.findByEmail(email).orElse(null);
     }
