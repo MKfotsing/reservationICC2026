@@ -50,6 +50,29 @@ public class User {
     @Setter(lombok.AccessLevel.NONE)
     private Set<Role> roles = new LinkedHashSet<>();
 
+    // Représentations réservées par l'utilisateur (table reservations)
+    @ManyToMany(mappedBy = "users")
+    @Setter(lombok.AccessLevel.NONE)
+    private Set<Representation> representations = new LinkedHashSet<>();
+
+    public User addRepresentation(Representation representation) {
+        if (!this.representations.contains(representation)) {
+            this.representations.add(representation);
+            representation.addUser(this);
+        }
+
+        return this;
+    }
+
+    public User removeRepresentation(Representation representation) {
+        if (this.representations.contains(representation)) {
+            this.representations.remove(representation);
+            representation.getUsers().remove(this);
+        }
+
+        return this;
+    }
+
     public User addRole(Role role) {
         if (!this.roles.contains(role)) {
             this.roles.add(role);

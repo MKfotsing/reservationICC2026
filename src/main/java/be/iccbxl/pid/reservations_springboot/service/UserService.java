@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import be.iccbxl.pid.reservations_springboot.dto.UserProfileDto;
 import be.iccbxl.pid.reservations_springboot.dto.UserRegistrationDto;
+import be.iccbxl.pid.reservations_springboot.model.Representation;
 import be.iccbxl.pid.reservations_springboot.model.Role;
 import be.iccbxl.pid.reservations_springboot.model.User;
 import be.iccbxl.pid.reservations_springboot.repository.RoleRepository;
@@ -98,7 +99,8 @@ public class UserService {
         delete(userRepository.findByLogin(login));
     }
 
-    // Retirer d'abord ses rôles (user_role, clé étrangère ON DELETE RESTRICT), puis supprimer l'utilisateur
+    // Retirer d'abord ses rôles et ses réservations (clés étrangères ON DELETE RESTRICT),
+    // puis supprimer l'utilisateur
     private void delete(User user) {
         if (user == null) {
             return;
@@ -106,6 +108,10 @@ public class UserService {
 
         for (Role role : new ArrayList<>(user.getRoles())) {
             role.removeUser(user);
+        }
+
+        for (Representation representation : new ArrayList<>(user.getRepresentations())) {
+            representation.removeUser(user);
         }
 
         userRepository.delete(user);
