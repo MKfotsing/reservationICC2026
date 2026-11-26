@@ -11,13 +11,16 @@ import org.springframework.transaction.annotation.Transactional;
 import be.iccbxl.pid.reservations_springboot.model.Artist;
 import be.iccbxl.pid.reservations_springboot.model.Type;
 import be.iccbxl.pid.reservations_springboot.repository.ArtistRepository;
+import be.iccbxl.pid.reservations_springboot.repository.ArtistTypeRepository;
 
 @Service
 public class ArtistService {
 	private final ArtistRepository artistRepository;
+	private final ArtistTypeRepository artistTypeRepository;
 
-	public ArtistService(ArtistRepository artistRepository) {
+	public ArtistService(ArtistRepository artistRepository, ArtistTypeRepository artistTypeRepository) {
 		this.artistRepository = artistRepository;
+		this.artistTypeRepository = artistTypeRepository;
 	}
 	
 	public List<Artist> getAllArtists() {
@@ -48,12 +51,16 @@ public class ArtistService {
 		artistRepository.save(artist);
 	}
  
+	/**
+	 * Supprime l'artiste et renvoie true, ou renvoie false s'il est introuvable
+	 * ou s'il participe encore à des spectacles (table artist_type_show).
+	 */
 	@Transactional
-	public void deleteArtist(long id) {
+	public boolean deleteArtist(long id) {
 		Artist artist = artistRepository.findById(id);
 
-		if (artist == null) {
-			return;
+		if (artist == null || artistTypeRepository.existsByArtistAndShowsIsNotEmpty(artist)) {
+			return false;
 		}
 
 		// Retirer d'abord ses liens dans artist_type (clé étrangère ON DELETE RESTRICT)
@@ -62,6 +69,8 @@ public class ArtistService {
 		}
 
 		artistRepository.delete(artist);
+
+		return true;
 	}
 
 }

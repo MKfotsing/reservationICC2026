@@ -1,7 +1,7 @@
 package be.iccbxl.pid.reservations_springboot.model;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
 @Entity
@@ -27,7 +28,10 @@ public class Type {
         name = "artist_type",
         joinColumns = @JoinColumn(name = "type_id"),
         inverseJoinColumns = @JoinColumn(name = "artist_id"))
-    private List<Artist> artists = new ArrayList<>();
+    @OrderBy("id")
+    // Set et non List : avec une List, Hibernate efface puis recrée toutes les lignes du type
+    // dans artist_type à chaque changement, ce qui change leurs id (utilisés par artist_type_show)
+    private Set<Artist> artists = new LinkedHashSet<>();
 
     public Type() {}
 
@@ -47,7 +51,7 @@ public class Type {
         this.type = type;
     }
 
-    public List<Artist> getArtists() {
+    public Set<Artist> getArtists() {
         return artists;
     }
 

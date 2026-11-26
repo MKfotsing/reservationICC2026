@@ -121,11 +121,12 @@ public class ArtistController {
 	public String delete(@PathVariable long id, Model model, RedirectAttributes redirAttrs) {
 	    Artist existing = service.getArtist(id);
 		
-	    if(existing!=null) {		
-	    	service.deleteArtist(id);
-			    	redirAttrs.addFlashAttribute("successMessage", "Artiste supprimé avec succès.");
-	    } else {
+	    if(existing==null) {
 	    	redirAttrs.addFlashAttribute("errorMessage", "Échec de la suppression de l'artiste !");
+	    } else if(service.deleteArtist(id)) {
+	    	redirAttrs.addFlashAttribute("successMessage", "Artiste supprimé avec succès.");
+	    } else {
+	    	redirAttrs.addFlashAttribute("errorMessage", "Impossible de supprimer cet artiste : il participe à des spectacles.");
 	    }
 
 	    return "redirect:/artists";

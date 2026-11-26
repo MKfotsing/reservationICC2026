@@ -22,7 +22,7 @@
 	        </div>
 
 	        <h3>Liste des types</h3>
-	        <ul th:unless="${#lists.isEmpty(artist.types)}">
+	        <ul th:unless="${artist.types.isEmpty()}">
 	        	<li th:each="type : ${artist.types}" th:text="${type.type}">Type</li>
 	        </ul>
 

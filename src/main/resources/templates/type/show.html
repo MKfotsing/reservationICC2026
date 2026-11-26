@@ -9,7 +9,7 @@
 		<h2 th:text="${#strings.capitalize(type.type)}">Comédien</h2>
 
 		<h3>Liste des artistes</h3>
-		<ul th:unless="${#lists.isEmpty(type.artists)}">
+		<ul th:unless="${type.artists.isEmpty()}">
 			<li th:each="artist : ${type.artists}"
 				th:text="|${artist.firstname} ${artist.lastname}|">Firstname Lastname</li>
 		</ul>

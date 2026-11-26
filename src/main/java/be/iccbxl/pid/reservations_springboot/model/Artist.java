@@ -1,14 +1,15 @@
 
 package be.iccbxl.pid.reservations_springboot.model;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -32,7 +33,8 @@ public class Artist {
     private String lastname;
 
     @ManyToMany(mappedBy = "artists")
-    private List<Type> types = new ArrayList<>();
+    @OrderBy("id")
+    private Set<Type> types = new LinkedHashSet<>();
 
     public Artist() {}
 
@@ -65,7 +67,7 @@ public class Artist {
         this.lastname = lastname;
     }
 
-    public List<Type> getTypes() {
+    public Set<Type> getTypes() {
         return types;
     }
 
