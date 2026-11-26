@@ -15,6 +15,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
 @Entity
@@ -60,6 +61,7 @@ public class Show {
     private List<Representation> representations = new ArrayList<>();
 
     @ManyToMany(mappedBy = "shows")
+    @OrderBy("id")
     private List<ArtistType> artistTypes = new ArrayList<>();
 
     public Show() {}

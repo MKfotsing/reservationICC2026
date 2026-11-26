@@ -34,6 +34,7 @@ public class ShowService {
 
 		if (show != null) {
 			Hibernate.initialize(show.getRepresentations());
+			Hibernate.initialize(show.getArtistTypes());
 		}
 
 		return show;
