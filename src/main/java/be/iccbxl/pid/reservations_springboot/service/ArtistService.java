@@ -5,8 +5,10 @@ import java.util.List;
 
 //import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import be.iccbxl.pid.reservations_springboot.model.Artist;
+import be.iccbxl.pid.reservations_springboot.model.Type;
 import be.iccbxl.pid.reservations_springboot.repository.ArtistRepository;
 
 @Service
@@ -37,8 +39,20 @@ public class ArtistService {
 		artistRepository.save(artist);
 	}
  
+	@Transactional
 	public void deleteArtist(long id) {
-		artistRepository.deleteById(id);
+		Artist artist = artistRepository.findById(id);
+
+		if (artist == null) {
+			return;
+		}
+
+		// Retirer d'abord ses liens dans artist_type (clé étrangère ON DELETE RESTRICT)
+		for (Type type : new ArrayList<>(artist.getTypes())) {
+			artist.removeType(type);
+		}
+
+		artistRepository.delete(artist);
 	}
 
 }
